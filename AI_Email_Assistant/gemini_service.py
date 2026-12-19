@@ -32,8 +32,8 @@ Your responsibilities:
 """
 
 
-# General AI assistant function
-def ask_ai(prompt: str):
+# 1. General AI Assistant
+def ask_gemini(prompt: str):
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
@@ -48,7 +48,7 @@ User Message:
     return response.text
 
 
-# Email summarization function
+# 2. Email Summarization
 def summarize_email(email_text: str):
 
     prompt = f"""
@@ -57,7 +57,7 @@ Summarize the following email.
 Requirements:
 1. Explain the main purpose.
 2. Identify important information.
-3. Mention any deadlines or requested actions.
+3. Mention deadlines or requested actions.
 4. Keep the summary short and clear.
 
 Email:
@@ -66,11 +66,72 @@ Email:
 
     response = client.models.generate_content(
         model="gemini-2.5-flash",
-        contents=f"""
-{SYSTEM_PROMPT}
-
-{prompt}
-"""
+        contents=f"{SYSTEM_PROMPT}\n\n{prompt}"
     )
 
     return response.text
+
+
+# 3. Email Classification
+def classify_email(email_text: str):
+
+    prompt = f"""
+Classify the following email into exactly one category:
+
+- Work
+- Personal
+- Finance
+- Education
+- Promotion
+- Spam
+- Other
+
+Return only the category name.
+
+Email:
+{email_text}
+"""
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"{SYSTEM_PROMPT}\n\n{prompt}"
+    )
+
+    return response.text.strip()
+
+
+# 4. Email Urgency Detection
+def detect_email_urgency(email_text: str):
+
+    prompt = f"""
+Analyze the urgency of this email.
+
+Choose exactly one level:
+
+- High
+- Medium
+- Low
+
+Guidelines:
+
+High: Immediate action, urgent deadlines,
+critical problems, or time-sensitive requests.
+
+Medium: Important requests or upcoming deadlines
+that need attention soon.
+
+Low: General information, newsletters,
+or emails requiring no immediate action.
+
+Return only the urgency level.
+
+Email:
+{email_text}
+"""
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"{SYSTEM_PROMPT}\n\n{prompt}"
+    )
+
+    return response.text.strip()
